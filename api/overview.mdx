@@ -1,0 +1,89 @@
+---
+title: "API Overview"
+description: "How the JSON Server REST API works"
+---
+
+JSON Server reads a `db.json` file and automatically generates a REST API based on its structure. No configuration is required — the shape of your data determines the endpoints.
+
+## How endpoints are generated
+
+The top-level keys in `db.json` become URL path segments. The type of each value determines which HTTP methods are available:
+
+- **Array values** → full CRUD endpoints (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`)
+- **Object values** → singular resource endpoints (`GET`, `PUT`, `PATCH`)
+
+Given this `db.json`:
+
+```json
+{
+  "posts": [
+    { "id": "1", "title": "Hello World", "views": 100 }
+  ],
+  "profile": {
+    "name": "typicode"
+  }
+}
+```
+
+JSON Server exposes `/posts` (array resource) and `/profile` (object resource) automatically.
+
+## Base URL
+
+```
+http://localhost:3000
+```
+
+Start the server with:
+
+```bash
+npx json-server db.json
+```
+
+## General behavior
+
+- All responses are `Content-Type: application/json`
+- CORS is enabled by default for all origins — any `Access-Control-Request-Headers` sent by the client are reflected back as allowed
+- All request bodies for write operations (`POST`, `PUT`, `PATCH`) must be JSON objects. Sending anything else (an array, a primitive, or invalid JSON) returns:
+
+```json
+{ "error": "Body must be a JSON object" }
+```
+
+- `POST` returns `201 Created`. All other successful responses return `200 OK`
+- Missing resources return `404 Not Found`:
+
+```json
+{ "error": "Not Found" }
+```
+
+<Warning>
+  Request bodies must be plain JSON objects. Arrays and primitive values are rejected with a `400` error.
+</Warning>
+
+## Resource types
+
+<CardGroup cols={2}>
+  <Card title="Array resources" icon="list" href="/api/array-resources">
+    Full CRUD for array-type values. Supports filtering, sorting, pagination, and embedding related resources.
+  </Card>
+  <Card title="Object resources" icon="cube" href="/api/object-resources">
+    Read and update singular object-type values. No `id` field required.
+  </Card>
+</CardGroup>
+
+## Query parameters
+
+Array resources support a rich set of query parameters:
+
+| Parameter | Description |
+|---|---|
+| `field=value` | Filter by exact field value |
+| `field:operator=value` | Filter with a comparison operator |
+| `_sort=field` | Sort results by field (prefix with `-` for descending) |
+| `_page=1&_per_page=10` | Paginate results |
+| `_embed=resource` | Include related resource data inline |
+| `_where={"or":[...]}` | Complex filter using a JSON query object |
+
+<Tip>
+  Query parameters like `_sort`, `_page`, `_per_page`, `_embed`, and `_where` are reserved by JSON Server and are not treated as filter conditions.
+</Tip>

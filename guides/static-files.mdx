@@ -1,0 +1,46 @@
+---
+title: "Static files"
+description: "Serve static files alongside your API"
+---
+
+JSON Server can serve static files in addition to your REST API. This lets you host a frontend, documentation, or any other assets alongside your mock backend.
+
+## Default public directory
+
+JSON Server automatically serves files from the `./public` directory if it exists. No configuration is needed — place any file there and it will be accessible at the root path.
+
+```
+your-project/
+├── db.json
+└── public/
+    ├── index.html
+    ├── styles.css
+    └── app.js
+```
+
+Visiting `http://localhost:3000/` will serve `public/index.html`, and `http://localhost:3000/styles.css` will serve the stylesheet.
+
+<Tip>
+  Put a custom `index.html` in `./public` to create a landing page or simple UI for your mock API.
+</Tip>
+
+## Additional static directories
+
+Use the `-s` / `--static` flag to serve files from one or more extra directories.
+
+<ParamField path="-s, --static" type="string">
+  Path to a static files directory. Can be specified multiple times to serve from multiple directories.
+</ParamField>
+
+```bash
+json-server db.json -s ./static
+json-server db.json -s ./static -s ./node_modules
+```
+
+All specified directories are served at the root path alongside `./public`.
+
+## Behavior
+
+- Static files are served with standard MIME types (HTML, CSS, JS, images, fonts, etc.)
+- Files are served by [sirv](https://github.com/lukeed/sirv) before API routes are evaluated, so a static file at a path that matches an API route takes precedence over the API
+- Relative paths passed to `--static` are resolved from the current working directory

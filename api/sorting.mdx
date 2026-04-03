@@ -1,0 +1,49 @@
+---
+title: "Sorting"
+description: "Sort resources by one or more fields"
+---
+
+Use the `_sort` query parameter to control the order of results. Sorting supports multiple fields and dot notation for nested properties.
+
+<ParamField query="_sort" type="string">
+  A comma-separated list of fields to sort by. Prefix a field with `-` for descending order. Fields are applied left to right. Supports dot notation for nested properties (e.g., `author.name`).
+</ParamField>
+
+## Ascending order
+
+Omit a prefix for ascending order:
+
+```http
+GET /posts?_sort=title
+```
+
+## Descending order
+
+Prefix the field name with `-` for descending order:
+
+```http
+GET /posts?_sort=-views
+```
+
+## Multi-field sort
+
+Provide a comma-separated list. Fields are applied in order — results tied on the first field are broken by the second:
+
+```http
+GET /posts?_sort=author.name,-views
+```
+
+This sorts first by `author.name` ascending, then by `views` descending within each author group.
+
+## Examples
+
+```http
+GET /posts?_sort=title
+GET /posts?_sort=-views
+GET /posts?_sort=author.name,-views
+GET /posts?_sort=-createdAt,title
+```
+
+<Tip>
+  Combine `_sort` with filtering and pagination. For example: `GET /posts?views:gt=50&_sort=-views&_page=1&_per_page=10`
+</Tip>

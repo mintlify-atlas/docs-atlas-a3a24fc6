@@ -1,0 +1,99 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "JSON Server",
+  "projectDescription": "A zero-coding fake REST API server that turns a JSON file into a full REST API in seconds, ideal for frontend prototyping and testing.",
+  "theme": "luma",
+  "primaryColor": "#076fee",
+  "lightColor": "#add2f7",
+  "darkColor": "#545454",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "cli-reference"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "guides/database-file",
+              "guides/routes",
+              "guides/querying"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/relationships",
+              "guides/static-files",
+              "guides/programmatic-usage"
+            ]
+          },
+          {
+            "group": "Migration",
+            "pages": [
+              "migration/v0-to-v1"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Endpoints",
+            "pages": [
+              "api/overview",
+              "api/array-resources",
+              "api/object-resources"
+            ]
+          },
+          {
+            "group": "Query Parameters",
+            "pages": [
+              "api/filtering",
+              "api/sorting",
+              "api/pagination",
+              "api/embedding"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Zero-coding REST API from a JSON or JSON5 file",
+    "Full CRUD support (GET, POST, PUT, PATCH, DELETE)",
+    "Advanced filtering with field operators (lt, gt, eq, contains, etc.)",
+    "Sorting, pagination, and relationship embedding",
+    "Complex queries via _where with JSON objects",
+    "Auto-watch and live reload on file changes",
+    "Static file serving from ./public or custom directories",
+    "CORS enabled by default",
+    "JSON5 file format support"
+  ],
+  "publicApiSurface": [
+    "json-server <file> [options]",
+    "GET /:name",
+    "GET /:name/:id",
+    "POST /:name",
+    "PUT /:name",
+    "PUT /:name/:id",
+    "PATCH /:name",
+    "PATCH /:name/:id",
+    "DELETE /:name/:id",
+    "?field:operator=value (filtering)",
+    "?_sort=field (sorting)",
+    "?_page=n&_per_page=n (pagination)",
+    "?_embed=resource (relationships)",
+    "?_where={} (complex filtering)",
+    "?_dependent=resource (cascade delete)",
+    "createApp(db, options) (programmatic API)"
+  ]
+}

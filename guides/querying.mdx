@@ -1,0 +1,154 @@
+---
+title: "Querying"
+description: "Filter, sort, paginate, and search your data with query parameters"
+---
+
+JSON Server supports filtering, sorting, pagination, and complex queries through URL query parameters on any array resource.
+
+## Filtering
+
+Use `field:operator=value` to filter results. The operator is optional — omitting it defaults to `eq` (equal).
+
+```http
+GET /posts?views=100          shorthand for eq
+GET /posts?views:eq=100       explicit eq
+GET /posts?views:gt=100       greater than
+```
+
+Dot notation accesses nested fields:
+
+```http
+GET /posts?author.name:eq=typicode
+```
+
+### Operators
+
+<AccordionGroup>
+  <Accordion title="Comparison operators">
+    | Operator | Meaning              | Example                     |
+    | -------- | -------------------- | --------------------------- |
+    | `eq`     | Equal (default)      | `?views:eq=100`             |
+    | `ne`     | Not equal            | `?views:ne=100`             |
+    | `lt`     | Less than            | `?views:lt=100`             |
+    | `lte`    | Less than or equal   | `?views:lte=100`            |
+    | `gt`     | Greater than         | `?views:gt=100`             |
+    | `gte`    | Greater than or equal| `?views:gte=100`            |
+
+    ```http
+    GET /posts?views:gt=100
+    GET /posts?views:lte=50
+    GET /posts?views:ne=0
+    ```
+  </Accordion>
+
+  <Accordion title="List operator: in">
+    `in` matches items whose field value is included in a comma-separated list.
+
+    ```http
+    GET /posts?id:in=1,2,3
+    ```
+
+    Values are coerced to numbers, booleans, or `null` where applicable.
+  </Accordion>
+
+  <Accordion title="String operators">
+    | Operator     | Meaning                              | Example                          |
+    | ------------ | ------------------------------------ | -------------------------------- |
+    | `contains`   | Field contains substring             | `?title:contains=hello`          |
+    | `startsWith` | Field starts with prefix             | `?title:startsWith=Hello`        |
+    | `endsWith`   | Field ends with suffix               | `?title:endsWith=world`          |
+
+    All string operators are case-insensitive.
+
+    ```http
+    GET /posts?title:contains=hello
+    GET /posts?title:startsWith=Hello
+    GET /posts?title:endsWith=world
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### Multiple filters
+
+Combine multiple conditions by repeating query parameters. All conditions must match (logical AND):
+
+```http
+GET /posts?views:gt=50&title:contains=hello
+```
+
+## Sorting
+
+Use `_sort` to sort results. Prefix a field name with `-` for descending order. Separate multiple fields with a comma.
+
+```http
+GET /posts?_sort=title              ascending by title
+GET /posts?_sort=-views             descending by views
+GET /posts?_sort=author.name,-views ascending by author.name, then descending by views
+```
+
+<Note>
+  Dot notation works in `_sort` too: `?_sort=author.name` sorts on a nested `name` field inside `author`.
+</Note>
+
+## Pagination
+
+Use `_page` and `_per_page` to paginate results. When `_page` is provided, the response is a pagination envelope instead of a plain array.
+
+```http
+GET /posts?_page=1&_per_page=25
+```
+
+```json Response
+{
+  "first": 1,
+  "prev": null,
+  "next": 2,
+  "last": 4,
+  "pages": 4,
+  "items": 100,
+  "data": [
+    { "id": "1", "title": "a title", "views": 100 },
+    { "id": "2", "title": "another title", "views": 200 }
+  ]
+}
+```
+
+### Pagination response fields
+
+| Field   | Type           | Description                                          |
+| ------- | -------------- | ---------------------------------------------------- |
+| `first` | number         | Always `1`                                           |
+| `prev`  | number \| null | Previous page number, or `null` on the first page    |
+| `next`  | number \| null | Next page number, or `null` on the last page         |
+| `last`  | number         | Total number of pages                                |
+| `pages` | number         | Total number of pages                                |
+| `items` | number         | Total number of items across all pages               |
+| `data`  | array          | Items for the current page                           |
+
+<Note>
+  `_per_page` defaults to `10` if not specified. Invalid values for `_page` or `_per_page` are automatically normalized to valid ranges rather than returning an error.
+</Note>
+
+## Complex queries with `_where`
+
+For queries that require `OR` logic or deeply nested conditions, use the `_where` parameter. It accepts a JSON object and overrides normal filter parameters when valid.
+
+```http
+GET /posts?_where={"or":[{"views":{"gt":100}},{"author":{"name":{"lt":"m"}}}]}
+```
+
+The JSON object maps field paths to operator objects. The above query returns posts where views is greater than 100 **or** the author name comes before "m" alphabetically.
+
+<Note>
+  When `_where` contains valid JSON, it takes full precedence over any `field:operator=value` parameters in the same request. If the JSON is invalid, `_where` is silently ignored and normal filter parameters are used instead.
+</Note>
+
+## Combining parameters
+
+All query parameters can be combined freely:
+
+```http
+GET /posts?views:gt=50&_sort=-views&_page=1&_per_page=10
+```
+
+This filters posts with more than 50 views, sorts them by views descending, and returns the first page of 10 results.

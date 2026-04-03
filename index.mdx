@@ -1,97 +1,90 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "JSON Server"
+description: "Get a full fake REST API with zero coding in less than 30 seconds. Perfect for frontend prototyping, testing, and development."
 ---
 
-## Setting up
+JSON Server turns any JSON file into a fully working REST API — no backend code required. Define your data, run one command, and get a complete CRUD API with filtering, sorting, pagination, and relationship support instantly.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Get your fake REST API running in under 30 seconds
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="CLI Reference" icon="terminal" href="/cli-reference">
+    All command-line options and flags
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="API Reference" icon="code" href="/api/overview">
+    Complete endpoint and query parameter documentation
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Querying" icon="magnifying-glass" href="/guides/querying">
+    Filter, sort, paginate, and embed related resources
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## Get started in seconds
 
-Everything you need to create world-class documentation.
+<Steps>
+  <Step title="Install JSON Server">
+    ```bash
+    npm install json-server
+    ```
+  </Step>
+  <Step title="Create your database file">
+    Create a `db.json` file with your data:
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+    ```json db.json
+    {
+      "posts": [
+        { "id": "1", "title": "Hello World", "views": 100 },
+        { "id": "2", "title": "Getting Started", "views": 200 }
+      ],
+      "comments": [
+        { "id": "1", "text": "Great post!", "postId": "1" }
+      ],
+      "profile": {
+        "name": "typicode"
+      }
+    }
+    ```
+  </Step>
+  <Step title="Start the server">
+    ```bash
+    npx json-server db.json
+    ```
 
-## Need inspiration?
+    Your API is now live at `http://localhost:3000`.
+  </Step>
+  <Step title="Make your first request">
+    ```bash
+    curl http://localhost:3000/posts/1
+    ```
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+    ```json
+    {
+      "id": "1",
+      "title": "Hello World",
+      "views": 100
+    }
+    ```
+  </Step>
+</Steps>
+
+## What you get out of the box
+
+<CardGroup cols={2}>
+  <Card title="Full CRUD API" icon="database">
+    GET, POST, PUT, PATCH, and DELETE endpoints are auto-generated for every resource in your JSON file
+  </Card>
+  <Card title="Advanced querying" icon="filter">
+    Filter by any field, sort results, paginate responses, and embed related resources in a single request
+  </Card>
+  <Card title="Live reload" icon="arrows-rotate">
+    The server watches your JSON file and updates automatically whenever the file changes
+  </Card>
+  <Card title="Zero configuration" icon="bolt">
+    CORS is enabled by default. Static file serving, JSON5 support, and custom ports all work out of the box
+  </Card>
+</CardGroup>
+
+<Note>
+  JSON Server v1 is currently in beta. If you're upgrading from v0, see the [migration guide](/migration/v0-to-v1) for breaking changes.
+</Note>

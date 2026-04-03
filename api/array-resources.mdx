@@ -1,0 +1,264 @@
+---
+title: "Array Resources"
+description: "CRUD operations for array-type resources"
+---
+
+When a top-level key in `db.json` holds an array, JSON Server generates six endpoints for full CRUD operations.
+
+Example `db.json`:
+
+```json
+{
+  "posts": [
+    { "id": "1", "title": "Hello World", "views": 100 },
+    { "id": "2", "title": "Getting Started", "views": 200 }
+  ]
+}
+```
+
+This generates the following routes for `posts`:
+
+```http
+GET    /posts
+GET    /posts/:id
+POST   /posts
+PUT    /posts/:id
+PATCH  /posts/:id
+DELETE /posts/:id
+```
+
+---
+
+## GET /:name — List all
+
+Returns an array of all items in the resource.
+
+```bash
+curl http://localhost:3000/posts
+```
+
+**Response:**
+
+```json
+[
+  { "id": "1", "title": "Hello World", "views": 100 },
+  { "id": "2", "title": "Getting Started", "views": 200 }
+]
+```
+
+Supports the following query parameters:
+
+| Parameter | Description |
+|---|---|
+| `field=value` | Filter by field value (e.g. `title=Hello World`) |
+| `field:operator=value` | Filter with an operator (e.g. `views:gt=100`) |
+| `_sort=field` | Sort by field. Prefix with `-` for descending order |
+| `_page=n&_per_page=n` | Paginate results |
+| `_embed=resource` | Inline related resource data |
+| `_where={"or":[...]}` | Complex JSON filter (overrides other filter params when valid) |
+
+**Filtering operators:**
+
+| Operator | Meaning |
+|---|---|
+| _(none)_ | Equal to |
+| `eq` | Equal to |
+| `ne` | Not equal to |
+| `lt` | Less than |
+| `lte` | Less than or equal |
+| `gt` | Greater than |
+| `gte` | Greater than or equal |
+| `in` | Included in a comma-separated list |
+| `contains` | String contains (case-insensitive) |
+| `startsWith` | String starts with (case-insensitive) |
+| `endsWith` | String ends with (case-insensitive) |
+
+**Filter examples:**
+
+```bash
+curl "http://localhost:3000/posts?views:gt=100"
+curl "http://localhost:3000/posts?title:contains=hello"
+curl "http://localhost:3000/posts?id:in=1,2"
+```
+
+**Sort examples:**
+
+```bash
+curl "http://localhost:3000/posts?_sort=title"
+curl "http://localhost:3000/posts?_sort=-views"
+curl "http://localhost:3000/posts?_sort=title,-views"
+```
+
+**Pagination example:**
+
+```bash
+curl "http://localhost:3000/posts?_page=1&_per_page=10"
+```
+
+When `_page` is used, the response is a pagination envelope instead of a plain array:
+
+```json
+{
+  "first": 1,
+  "prev": null,
+  "next": 2,
+  "last": 4,
+  "pages": 4,
+  "items": 100,
+  "data": [
+    { "id": "1", "title": "Hello World", "views": 100 }
+  ]
+}
+```
+
+<Note>
+  `_per_page` defaults to `10` when `_page` is specified but `_per_page` is omitted.
+</Note>
+
+---
+
+## GET /:name/:id — Get by ID
+
+Returns a single item whose `id` field matches the given value. Returns `404` if no item is found.
+
+```bash
+curl http://localhost:3000/posts/1
+```
+
+**Response:**
+
+```json
+{ "id": "1", "title": "Hello World", "views": 100 }
+```
+
+Use `_embed` to include related resources inline:
+
+```bash
+curl "http://localhost:3000/posts/1?_embed=comments"
+```
+
+**Response:**
+
+```json
+{
+  "id": "1",
+  "title": "Hello World",
+  "views": 100,
+  "comments": [
+    { "id": "1", "text": "a comment about post 1", "postId": "1" }
+  ]
+}
+```
+
+The `_embed` parameter works with both plural (has-many) and singular (belongs-to) relation names. JSON Server uses the `inflection` library to resolve the relationship direction:
+
+- Plural embed name (e.g. `_embed=comments`) → looks for items in `comments` where `postId === item.id`
+- Singular embed name (e.g. `_embed=post`) → looks for the item in `posts` where `post.id === item.postId`
+
+**Response when not found:**
+
+```json
+{ "error": "Not Found" }
+```
+
+---
+
+## POST /:name — Create
+
+Creates a new item and appends it to the array. The `id` field is auto-generated as a random string if not included in the request body. Returns `201 Created` with the new item.
+
+```bash
+curl -X POST http://localhost:3000/posts \
+  -H "Content-Type: application/json" \
+  -d '{"title": "New Post", "views": 0}'
+```
+
+**Response (201):**
+
+```json
+{ "id": "abc123", "title": "New Post", "views": 0 }
+```
+
+<Note>
+  The `id` is always a string. If you provide an `id` in the body, it is ignored and a new random string is generated in its place.
+</Note>
+
+<Warning>
+  The request body must be a JSON object. Sending an array or any non-object value returns `400 Bad Request`.
+</Warning>
+
+---
+
+## PUT /:name/:id — Replace
+
+Replaces the entire item at the given `id`. This is a full replacement — fields not included in the body are removed. The `id` field in the stored item is always preserved regardless of the body.
+
+Returns `200` with the updated item, or `404` if the item does not exist.
+
+```bash
+curl -X PUT http://localhost:3000/posts/1 \
+  -H "Content-Type: application/json" \
+  -d '{"id": "1", "title": "Updated Title", "views": 150}'
+```
+
+**Response:**
+
+```json
+{ "id": "1", "title": "Updated Title", "views": 150 }
+```
+
+<Warning>
+  PUT is a full replacement. Any fields present on the existing item but absent from the request body will be removed.
+</Warning>
+
+---
+
+## PATCH /:name/:id — Update
+
+Merges the request body into the existing item. Only fields included in the body are changed; all other fields remain unchanged. The `id` is always preserved.
+
+Returns `200` with the updated item, or `404` if the item does not exist.
+
+```bash
+curl -X PATCH http://localhost:3000/posts/1 \
+  -H "Content-Type: application/json" \
+  -d '{"views": 150}'
+```
+
+**Response:**
+
+```json
+{ "id": "1", "title": "Hello World", "views": 150 }
+```
+
+---
+
+## DELETE /:name/:id — Delete
+
+Deletes the item with the given `id`. Returns `200` with the deleted item, or `404` if the item does not exist.
+
+After deletion, any other items in the database that reference the deleted item's `id` via a foreign key (e.g. `postId`) have that foreign key set to `null`.
+
+```bash
+curl -X DELETE http://localhost:3000/posts/1
+```
+
+**Response:**
+
+```json
+{ "id": "1", "title": "Hello World", "views": 100 }
+```
+
+### Cascade delete with `_dependent`
+
+Use the `_dependent` query parameter to also delete related items after nullifying their foreign key. You can specify one or more dependent resource names.
+
+```bash
+curl -X DELETE "http://localhost:3000/posts/1?_dependent=comments"
+```
+
+This deletes `posts/1`, then removes any items in `comments` where `postId` was set to `null` (i.e. those that referenced the deleted post).
+
+<Tip>
+  Pass multiple dependent resources by repeating the parameter: `?_dependent=comments&_dependent=likes`.
+</Tip>

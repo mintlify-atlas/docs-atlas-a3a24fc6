@@ -1,0 +1,122 @@
+---
+title: "Programmatic usage"
+description: "Use JSON Server as a Node.js module in your own code"
+---
+
+<Warning>
+  This is an internal API and may change between beta versions. Pin your `json-server` version and review the changelog before upgrading.
+</Warning>
+
+You can import JSON Server directly into a Node.js application instead of using the CLI. This is useful when you need to integrate it into a test setup, a custom server, or a script with additional middleware.
+
+## Basic example
+
+<Steps>
+  <Step title="Set up the database">
+    Create a `Low` instance from [lowdb](https://github.com/typicode/lowdb) and read the file.
+
+    ```typescript
+    import { Low } from 'lowdb'
+    import { JSONFile } from 'lowdb/node'
+
+    const adapter = new JSONFile('db.json')
+    const db = new Low(adapter, {})
+    await db.read()
+    ```
+  </Step>
+  <Step title="Create the app">
+    Pass the `db` instance to `createApp` along with any options.
+
+    ```typescript
+    import { createApp } from 'json-server'
+
+    const app = createApp(db, { logger: false, static: ['./public'] })
+    ```
+  </Step>
+  <Step title="Start the server">
+    Call `listen` on the returned app to start accepting connections.
+
+    ```typescript
+    app.listen(3000, () => {
+      console.log('JSON Server is running on port 3000')
+    })
+    ```
+  </Step>
+</Steps>
+
+## `createApp(db, options)`
+
+```typescript
+import { createApp } from 'json-server'
+
+export function createApp(db: Low<Data>, options: AppOptions = {}): App
+```
+
+### Parameters
+
+<ParamField path="db" type="Low<Data>" required>
+  A `Low` instance from lowdb, already initialised with `await db.read()`. The `Data` type is `Record<string, Item[] | Item>` — the same shape as your `db.json` file.
+</ParamField>
+
+<ParamField path="options.logger" type="boolean" default="false">
+  Defined in `AppOptions` but not currently consumed by `createApp`. Reserved for future use.
+</ParamField>
+
+<ParamField path="options.static" type="string[]">
+  Additional directories to serve as static files. Paths are resolved relative to `process.cwd()`.
+</ParamField>
+
+The `AppOptions` type as defined in `app.ts`:
+
+```typescript
+type AppOptions = {
+  logger?: boolean
+  static?: string[]
+}
+```
+
+### Return value
+
+Returns a [tinyhttp](https://github.com/tinyhttp/tinyhttp) `App` instance with all JSON Server routes mounted. Call `.listen(port, callback)` to start the server.
+
+## Using JSON5
+
+To use a `.json5` file as your database, swap the adapter for `DataFile` with a custom parser:
+
+```typescript
+import JSON5 from 'json5'
+import { Low } from 'lowdb'
+import { DataFile } from 'lowdb/node'
+import { createApp } from 'json-server'
+
+const adapter = new DataFile('db.json5', {
+  parse: JSON5.parse,
+  stringify: JSON5.stringify,
+})
+const db = new Low(adapter, {})
+await db.read()
+
+const app = createApp(db)
+app.listen(3000)
+```
+
+## Full example
+
+```typescript
+import { createApp } from 'json-server'
+import { Low } from 'lowdb'
+import { JSONFile } from 'lowdb/node'
+
+// Set up database
+const adapter = new JSONFile('db.json')
+const db = new Low(adapter, {})
+await db.read()
+
+// Create app
+const app = createApp(db, { logger: false, static: ['./public'] })
+
+// Start server
+app.listen(3000, () => {
+  console.log('JSON Server is running on port 3000')
+})
+```

@@ -1,0 +1,138 @@
+---
+title: "Migrating from v0 to v1"
+description: "Breaking changes and upgrade guide for JSON Server v1"
+---
+
+<Note>
+  v1 is currently in beta — usable, but expect breaking changes before the stable release.
+</Note>
+
+## Breaking changes
+
+<Steps>
+  <Step title="ID handling">
+    In v1, `id` is always a string. In v0, `id` was a number by default.
+
+    If you don't provide an `id` on create, v1 will auto-generate one as a string.
+
+    **v0 response:**
+    ```json
+    { "id": 1, "title": "a title" }
+    ```
+
+    **v1 response:**
+    ```json
+    { "id": "1", "title": "a title" }
+    ```
+
+    Update any code that compares or stores IDs as numbers.
+  </Step>
+
+  <Step title="Pagination">
+    The `_limit` parameter has been removed. Use `_per_page` with `_page` instead.
+
+    <CodeGroup>
+
+    ```http v0
+    GET /posts?_page=1&_limit=10
+    ```
+
+    ```http v1
+    GET /posts?_page=1&_per_page=10
+    ```
+
+    </CodeGroup>
+
+    The paginated response in v1 also has a new shape:
+
+    ```json
+    {
+      "first": 1,
+      "prev": null,
+      "next": 2,
+      "last": 4,
+      "pages": 4,
+      "items": 100,
+      "data": [
+        { "id": "1", "title": "a title", "views": 100 },
+        { "id": "2", "title": "another title", "views": 200 }
+      ]
+    }
+    ```
+
+    `_per_page` defaults to `10` if not specified.
+  </Step>
+
+  <Step title="Relationships">
+    The `_expand` parameter has been replaced by `_embed` for including related resources.
+
+    <CodeGroup>
+
+    ```http v0
+    GET /posts?_expand=user
+    ```
+
+    ```http v1
+    GET /posts?_embed=user
+    ```
+
+    </CodeGroup>
+
+    `_embed` works for both parent and child relationships:
+
+    ```http
+    GET /posts?_embed=comments
+    GET /comments?_embed=post
+    ```
+  </Step>
+
+  <Step title="Request delays">
+    The `--delay` CLI option has been removed in v1. To simulate network latency, use your browser's DevTools instead.
+
+    In Chrome or Firefox: **DevTools → Network tab → throttling dropdown**.
+
+    This approach is more flexible and doesn't affect server-side timing for non-browser clients.
+  </Step>
+
+  <Step title="File watching">
+    The `--watch` / `-w` flag is deprecated. In v1, file watching is enabled by default — you no longer need to pass it.
+
+    Passing `--watch` still works but prints a deprecation warning:
+
+    ```
+    --watch/-w can be omitted, JSON Server 1+ watches for file changes by default
+    ```
+
+    Remove `-w` or `--watch` from any scripts or aliases.
+  </Step>
+</Steps>
+
+## Node.js requirement
+
+v1 requires **Node.js >=22.12.0**. v0 supported older Node.js versions.
+
+Check your current Node.js version:
+
+```bash
+node --version
+```
+
+If you need to upgrade, use [nvm](https://github.com/nvm-sh/nvm) or download from [nodejs.org](https://nodejs.org).
+
+## Installing v1
+
+Install the latest beta:
+
+```bash
+npm install json-server@beta
+```
+
+Or pin to a specific version:
+
+```bash
+npm install json-server@1.0.0-beta.15
+```
+
+<Warning>
+  Since v1 is in beta, there may be additional breaking changes before the stable release. Pin to a specific version in production-like environments.
+</Warning>

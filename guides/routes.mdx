@@ -1,0 +1,192 @@
+---
+title: "Routes"
+description: "Auto-generated REST routes for every resource in your database file"
+---
+
+JSON Server generates REST routes automatically for every top-level key in your database file. The routes available depend on whether the resource value is an array or an object.
+
+## Array resources
+
+For resources whose value is an array — like `posts` or `comments` — JSON Server generates six routes:
+
+```http
+GET    /:name        List all items
+GET    /:name/:id    Get item by id
+POST   /:name        Create item
+PUT    /:name/:id    Replace item by id
+PATCH  /:name/:id    Update item by id
+DELETE /:name/:id    Delete item by id
+```
+
+### Examples using `posts`
+
+<AccordionGroup>
+  <Accordion title="GET /posts — list all items">
+    Returns all items in the resource. Supports filtering, sorting, and pagination via query parameters.
+
+    ```http
+    GET /posts
+    ```
+
+    ```json Response (200)
+    [
+      { "id": "1", "title": "a title", "views": 100 },
+      { "id": "2", "title": "another title", "views": 200 }
+    ]
+    ```
+  </Accordion>
+
+  <Accordion title="GET /posts/:id — get item by id">
+    Returns a single item matching the given `id`.
+
+    ```http
+    GET /posts/1
+    ```
+
+    ```json Response (200)
+    { "id": "1", "title": "a title", "views": 100 }
+    ```
+
+    Returns `404` if no item with that `id` exists.
+  </Accordion>
+
+  <Accordion title="POST /posts — create item">
+    Creates a new item. The `id` field in the request body is ignored — the server always generates its own random string ID.
+
+    ```http
+    POST /posts
+    Content-Type: application/json
+
+    { "title": "new post", "views": 0 }
+    ```
+
+    ```json Response (201)
+    { "id": "a1b2c3", "title": "new post", "views": 0 }
+    ```
+
+    Returns `400` if the body is not a JSON object.
+  </Accordion>
+
+  <Accordion title="PUT /posts/:id — replace item">
+    Replaces an existing item entirely. The response contains the new item with its `id` preserved.
+
+    ```http
+    PUT /posts/1
+    Content-Type: application/json
+
+    { "title": "replaced title", "views": 0 }
+    ```
+
+    ```json Response (200)
+    { "id": "1", "title": "replaced title", "views": 0 }
+    ```
+
+    <Note>
+      PUT replaces the entire item. Any fields not included in the body will be removed from the stored item.
+    </Note>
+
+    Returns `404` if no item with that `id` exists. Returns `400` if the body is not a JSON object.
+  </Accordion>
+
+  <Accordion title="PATCH /posts/:id — update item">
+    Merges the request body into the existing item. Only the fields provided are changed; all other fields are preserved.
+
+    ```http
+    PATCH /posts/1
+    Content-Type: application/json
+
+    { "views": 150 }
+    ```
+
+    ```json Response (200)
+    { "id": "1", "title": "a title", "views": 150 }
+    ```
+
+    Returns `404` if no item with that `id` exists. Returns `400` if the body is not a JSON object.
+  </Accordion>
+
+  <Accordion title="DELETE /posts/:id — delete item">
+    Deletes an item by `id` and returns the deleted item.
+
+    ```http
+    DELETE /posts/1
+    ```
+
+    ```json Response (200)
+    { "id": "1", "title": "a title", "views": 100 }
+    ```
+
+    Returns `404` if no item with that `id` exists.
+  </Accordion>
+</AccordionGroup>
+
+## Object resources
+
+For resources whose value is an object — like `profile` — three routes are generated. There is no list, create, or delete.
+
+```http
+GET    /:name     Get the object
+PUT    /:name     Replace the object
+PATCH  /:name     Merge-update the object
+```
+
+### Examples using `profile`
+
+<AccordionGroup>
+  <Accordion title="GET /profile — get the object">
+    ```http
+    GET /profile
+    ```
+
+    ```json Response (200)
+    { "name": "typicode" }
+    ```
+  </Accordion>
+
+  <Accordion title="PUT /profile — replace the object">
+    Replaces the entire object with the request body.
+
+    ```http
+    PUT /profile
+    Content-Type: application/json
+
+    { "name": "alice", "email": "alice@example.com" }
+    ```
+
+    ```json Response (200)
+    { "name": "alice", "email": "alice@example.com" }
+    ```
+
+    Returns `400` if the body is not a JSON object.
+  </Accordion>
+
+  <Accordion title="PATCH /profile — merge-update the object">
+    Merges the request body into the existing object.
+
+    ```http
+    PATCH /profile
+    Content-Type: application/json
+
+    { "email": "alice@example.com" }
+    ```
+
+    ```json Response (200)
+    { "name": "typicode", "email": "alice@example.com" }
+    ```
+
+    Returns `400` if the body is not a JSON object.
+  </Accordion>
+</AccordionGroup>
+
+## Response codes
+
+| Code | When                                           |
+| ---- | ---------------------------------------------- |
+| 200  | Successful `GET`, `PUT`, `PATCH`, or `DELETE`  |
+| 201  | Successful `POST` (item created)               |
+| 400  | Request body is not a JSON object              |
+| 404  | Resource name or item `id` not found           |
+
+<Warning>
+  The request body for `POST`, `PUT`, and `PATCH` must be a JSON object. Sending a primitive, array, or invalid JSON returns a `400` response with `{"error": "Body must be a JSON object"}`.
+</Warning>

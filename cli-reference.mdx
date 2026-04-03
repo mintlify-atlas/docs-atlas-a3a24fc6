@@ -1,0 +1,81 @@
+---
+title: "CLI Reference"
+description: "Complete reference for all json-server command-line options"
+---
+
+## Usage
+
+```bash
+json-server [options] <file>
+```
+
+The `<file>` argument is required and must be a path to a `.json` or `.json5` file. If the file is empty, JSON Server initializes it with `{}`.
+
+<Tip>
+  If JSON Server is not installed globally, use `npx json-server [options] <file>` to run it directly without a global install.
+</Tip>
+
+## Options
+
+<ParamField path="-p, --port" type="number" default="3000">
+  The port number to listen on.
+
+  Also reads from the `PORT` environment variable. The CLI flag takes precedence over the environment variable.
+</ParamField>
+
+<ParamField path="-h, --host" type="string" default="localhost">
+  The host address to bind to.
+
+  Also reads from the `HOST` environment variable. Use `0.0.0.0` to accept connections on all network interfaces.
+</ParamField>
+
+<ParamField path="-s, --static" type="string">
+  A directory to serve as static files. Can be specified multiple times to serve from multiple directories.
+
+  JSON Server also automatically serves the `./public` directory if it exists, regardless of this option.
+</ParamField>
+
+<ParamField path="--help" type="boolean">
+  Print the help message and exit.
+</ParamField>
+
+<ParamField path="--version" type="boolean">
+  Print the installed version number and exit.
+</ParamField>
+
+<Warning>
+  The `--watch` / `-w` flag is deprecated. File watching is enabled by default in JSON Server v1 and cannot be disabled. Passing `--watch` prints a deprecation warning but has no other effect.
+</Warning>
+
+## Examples
+
+```bash
+# Basic usage
+json-server db.json
+
+# Custom port and host
+json-server db.json --port 4000 --host 0.0.0.0
+
+# With static file directories
+json-server db.json --static ./public --static ./assets
+
+# Using environment variables
+PORT=8080 HOST=0.0.0.0 json-server db.json
+```
+
+## Environment variables
+
+| Variable | Equivalent flag | Description                          |
+| -------- | --------------- | ------------------------------------ |
+| `PORT`   | `--port`        | Port number. Defaults to `3000`.     |
+| `HOST`   | `--host`        | Host address. Defaults to `localhost`. |
+
+CLI flags take precedence over environment variables when both are set.
+
+## File watching
+
+JSON Server watches the database file for changes automatically. When an external process (or you manually) edits the file, the server reloads its data and logs the updated endpoints. Writes made by the API itself do not trigger a reload.
+
+<Note>
+  File watching is disabled when `NODE_ENV=production`.
+</Note>

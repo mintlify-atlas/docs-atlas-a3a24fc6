@@ -1,0 +1,103 @@
+---
+title: "Embedding"
+description: "Include related resources in your API responses"
+---
+
+Use `_embed` to inline related resources directly in the response, avoiding extra round trips. Embedding works on both list and single-item endpoints.
+
+## How relationships work
+
+JSON Server infers relationships from field naming conventions. A field named `postId` on a `comments` item links that comment to the `posts` collection. The convention is:
+
+```
+{singularCollectionName}Id
+```
+
+For example:
+- `postId` on `comments` → references `posts`
+- `userId` on `orders` → references `users`
+
+No configuration is needed — the relationship is detected automatically at query time.
+
+## Embedding related items
+
+<ParamField query="_embed" type="string">
+  The name of a related collection or resource to embed. Use a plural name to embed child items; use a singular name to embed the parent item. Can be specified multiple times to embed more than one relation.
+</ParamField>
+
+### Embed children (plural name)
+
+When the embed name is plural, JSON Server looks up all items in that collection where the foreign key matches the current item's `id`.
+
+```http
+GET /posts?_embed=comments
+GET /posts/1?_embed=comments
+```
+
+For each post, this adds a `comments` array containing all comment items where `postId === post.id`.
+
+**Example response:**
+
+```json
+{
+  "id": "1",
+  "title": "a title",
+  "views": 100,
+  "comments": [
+    { "id": "1", "text": "a comment about post 1", "postId": "1" },
+    { "id": "2", "text": "another comment about post 1", "postId": "1" }
+  ]
+}
+```
+
+### Embed parent (singular name)
+
+When the embed name is singular, JSON Server pluralizes it, then finds the item in that collection whose `id` matches the current item's foreign key.
+
+```http
+GET /comments?_embed=post
+GET /comments/1?_embed=post
+```
+
+For each comment, this adds a `post` object by looking up `posts` where `id === comment.postId`.
+
+**Example response:**
+
+```json
+{
+  "id": "1",
+  "text": "a comment about post 1",
+  "postId": "1",
+  "post": { "id": "1", "title": "a title", "views": 100 }
+}
+```
+
+<Note>
+  `_embed` works on both list endpoints (`GET /posts`) and single-item endpoints (`GET /posts/1`). The same logic applies in both cases.
+</Note>
+
+## Cascade delete with `_dependent`
+
+By default, deleting an item only **nullifies** the foreign key on related items — it does not delete them.
+
+```http
+DELETE /posts/1
+```
+
+After this request, all comments with `postId === "1"` will have `postId` set to `null`.
+
+To also delete related items, pass `_dependent`:
+
+<ParamField query="_dependent" type="string">
+  The name of a dependent collection to delete along with the item. Items in the dependent collection whose foreign key matches the deleted item's `id` are removed. Can be a single collection name or used multiple times.
+</ParamField>
+
+```http
+DELETE /posts/1?_dependent=comments
+```
+
+This deletes the post and removes all comments where `postId === "1"`.
+
+<Warning>
+  Without `_dependent`, deleting a resource only sets the foreign key to `null` on related items. Pass `_dependent` explicitly when you want cascade deletion behavior.
+</Warning>

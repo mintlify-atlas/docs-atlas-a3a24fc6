@@ -1,0 +1,96 @@
+---
+title: "Relationships"
+description: "Embed related resources and manage cascade deletes"
+---
+
+JSON Server uses field naming conventions to automatically detect relationships between resources. A field named `postId` on a `comments` resource creates a relationship between comments and posts — the pattern is `singularResourceName + "Id"`.
+
+Given this database:
+
+```json db.json
+{
+  "posts": [
+    { "id": "1", "title": "a title", "views": 100 }
+  ],
+  "comments": [
+    { "id": "1", "text": "a comment about post 1", "postId": "1" },
+    { "id": "2", "text": "another comment about post 1", "postId": "1" }
+  ]
+}
+```
+
+## Embedding related resources
+
+Use the `_embed` query parameter to include related data inline in a response.
+
+<ParamField query="_embed" type="string">
+  The name of the related resource to embed. Use the plural collection name to embed children, or the singular name to embed a parent.
+</ParamField>
+
+### Embed children (one-to-many)
+
+Pass the **plural** collection name to embed child records. JSON Server finds items in that collection where the foreign key matches the parent's `id`.
+
+```http
+GET /posts?_embed=comments
+GET /posts/1?_embed=comments
+```
+
+**Response:**
+
+```json
+{
+  "id": "1",
+  "title": "a title",
+  "views": 100,
+  "comments": [
+    { "id": "1", "text": "a comment about post 1", "postId": "1" },
+    { "id": "2", "text": "another comment about post 1", "postId": "1" }
+  ]
+}
+```
+
+### Embed a parent (many-to-one)
+
+Pass the **singular** resource name to embed the parent record. JSON Server looks up the item in the pluralized collection using the foreign key on the current item.
+
+```http
+GET /comments?_embed=post
+GET /comments/1?_embed=post
+```
+
+**Response:**
+
+```json
+{
+  "id": "1",
+  "text": "a comment about post 1",
+  "postId": "1",
+  "post": { "id": "1", "title": "a title", "views": 100 }
+}
+```
+
+### How embedding works
+
+The logic in `service.ts` checks whether the `_embed` value is singular or plural using the `inflection` library:
+
+- **Plural** (e.g., `_embed=comments`): finds items in the `comments` collection where `postId === item.id`
+- **Singular** (e.g., `_embed=post`): finds the item in `posts` where `id === item.postId`
+
+## Cascade deletes
+
+By default, deleting a resource **nullifies** the foreign key on any dependent records rather than deleting them. To delete dependents along with the parent, use the `_dependent` query parameter.
+
+<ParamField query="_dependent" type="string">
+  The name of the dependent resource collection to delete when the parent is deleted.
+</ParamField>
+
+```http
+DELETE /posts/1?_dependent=comments
+```
+
+This deletes post `1` and removes all comments where `postId === "1"` from the database.
+
+<Note>
+  Without `_dependent`, deleting a post sets `postId` to `null` on all related comments — it does not remove them. Use `_dependent=comments` when you want full cascade deletion.
+</Note>

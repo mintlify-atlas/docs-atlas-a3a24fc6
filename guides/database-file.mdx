@@ -1,0 +1,86 @@
+---
+title: "Database File"
+description: "How to structure your db.json or db.json5 file"
+---
+
+JSON Server uses a single JSON or JSON5 file as its database. The top-level keys become your resource names, and the type of value determines how each resource behaves.
+
+## Resource types
+
+There are two kinds of resources, determined by whether the value is an array or an object.
+
+<CardGroup cols={2}>
+  <Card title="Array resources" icon="list">
+    Top-level keys with array values become full CRUD resources. JSON Server generates `GET`, `POST`, `PUT`, `PATCH`, and `DELETE` routes automatically.
+  </Card>
+  <Card title="Object resources" icon="brackets-curly">
+    Top-level keys with object values become singular resources. Only `GET`, `PUT`, and `PATCH` are available — there is no list or delete.
+  </Card>
+</CardGroup>
+
+## Complete example
+
+```json db.json
+{
+  "$schema": "./node_modules/json-server/schema.json",
+  "posts": [
+    { "id": "1", "title": "a title", "views": 100 },
+    { "id": "2", "title": "another title", "views": 200 }
+  ],
+  "comments": [
+    { "id": "1", "text": "a comment about post 1", "postId": "1" },
+    { "id": "2", "text": "another comment about post 1", "postId": "1" }
+  ],
+  "profile": {
+    "name": "typicode"
+  }
+}
+```
+
+In this example:
+- `posts` and `comments` are **array resources** — they get full CRUD routes
+- `profile` is an **object resource** — it gets `GET`, `PUT`, and `PATCH` only
+
+<Tip>
+  Add `"$schema": "./node_modules/json-server/schema.json"` to your database file to enable IDE autocomplete and validation.
+</Tip>
+
+## JSON5 format
+
+JSON Server also accepts `.json5` files. JSON5 supports comments, trailing commas, and unquoted keys, which can make large database files easier to edit by hand.
+
+```json5 db.json5
+{
+  posts: [
+    { id: "1", title: "a title", views: 100 },
+    { id: "2", title: "another title", views: 200 }, // trailing comma ok
+  ],
+  comments: [
+    { id: "1", text: "a comment about post 1", postId: "1" },
+    { id: "2", text: "another comment about post 1", postId: "1" },
+  ],
+  profile: {
+    name: "typicode",
+  },
+}
+```
+
+<Note>
+  JSON5 supports comments, trailing commas, and unquoted keys. The `$schema` field is not used in JSON5 files because JSON5 parsers do not process it. Use a `.json` file if you want IDE schema validation.
+</Note>
+
+## ID handling
+
+The `id` field is always treated as a **string**.
+
+- If you provide an `id` when creating an item via `POST`, it is ignored — the server always generates its own.
+- IDs are auto-generated as random strings using a short random ID function.
+- You can include `id` values in the database file itself (as shown in the examples above); those values are used as-is.
+
+## File watching
+
+In development, JSON Server watches the database file for changes and reloads automatically — no server restart required. You can edit `db.json` directly while the server is running and changes will be picked up immediately.
+
+<Warning>
+  File watching is disabled when `NODE_ENV=production`. In production, the database file is loaded once at startup and not monitored for changes.
+</Warning>

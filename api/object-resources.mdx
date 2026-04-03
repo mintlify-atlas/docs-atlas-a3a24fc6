@@ -1,0 +1,103 @@
+---
+title: "Object Resources"
+description: "Operations for singular object-type resources"
+---
+
+When a top-level key in `db.json` holds a plain object (not an array), JSON Server treats it as a singular resource. These resources have no `id` field and support only three operations: read, replace, and update.
+
+Example `db.json`:
+
+```json
+{
+  "profile": {
+    "name": "typicode",
+    "email": "typicode@example.com"
+  }
+}
+```
+
+This generates the following routes for `profile`:
+
+```http
+GET   /profile
+PUT   /profile
+PATCH /profile
+```
+
+<Note>
+  Object resources do not support `POST` or `DELETE`. There is no concept of individual items or IDs — the entire object is the resource.
+</Note>
+
+---
+
+## GET /:name — Get object
+
+Returns the entire object.
+
+```bash
+curl http://localhost:3000/profile
+```
+
+**Response:**
+
+```json
+{ "name": "typicode", "email": "typicode@example.com" }
+```
+
+---
+
+## PUT /:name — Replace object
+
+Replaces the entire object with the request body. Fields not included in the body are removed.
+
+```bash
+curl -X PUT http://localhost:3000/profile \
+  -H "Content-Type: application/json" \
+  -d '{"name": "newname", "email": "new@example.com"}'
+```
+
+**Response:**
+
+```json
+{ "name": "newname", "email": "new@example.com" }
+```
+
+<Warning>
+  PUT is a full replacement. Any fields on the existing object that are not in the request body will be removed.
+</Warning>
+
+---
+
+## PATCH /:name — Update object
+
+Merges the request body into the existing object. Only the fields in the body are changed; all other fields remain as-is.
+
+```bash
+curl -X PATCH http://localhost:3000/profile \
+  -H "Content-Type: application/json" \
+  -d '{"email": "updated@example.com"}'
+```
+
+**Response:**
+
+```json
+{ "name": "typicode", "email": "updated@example.com" }
+```
+
+---
+
+## Differences from array resources
+
+| | Array resource | Object resource |
+|---|---|---|
+| Value type in `db.json` | Array | Plain object |
+| `GET /:name` | Returns all items | Returns the object |
+| `GET /:name/:id` | Returns item by ID | Not supported |
+| `POST /:name` | Creates new item | Not supported |
+| `PUT /:name/:id` | Replaces item by ID | Not supported |
+| `PUT /:name` | Not supported | Replaces entire object |
+| `PATCH /:name/:id` | Merges into item by ID | Not supported |
+| `PATCH /:name` | Not supported | Merges into object |
+| `DELETE /:name/:id` | Deletes item by ID | Not supported |
+| ID field | Required (auto-generated if absent) | None |
+| Query params (`_sort`, `_page`, etc.) | Supported on `GET /:name` | Not applicable |

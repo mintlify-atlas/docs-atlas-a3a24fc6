@@ -1,0 +1,105 @@
+---
+title: "Filtering"
+description: "Filter resources using field operators and complex queries"
+---
+
+JSON Server supports two filtering mechanisms: field-level operators using the `field:operator=value` syntax, and complex JSON queries using `_where`.
+
+## Field operators
+
+Use the `field:operator=value` syntax to filter results by field conditions. Dot notation is supported for nested object access.
+
+```http
+GET /posts?views:gt=100
+GET /posts?author.name:eq=typicode
+```
+
+If no operator is specified, `eq` is assumed:
+
+```http
+GET /posts?views=100
+```
+
+Multiple filters can be combined in a single request — all conditions must match (AND logic):
+
+```http
+GET /posts?views:gt=50&title:contains=hello
+```
+
+<ParamField query="field:operator" type="string">
+  A filter condition in the form `field:operator=value`. The `field` portion supports dot notation for nested properties (e.g., `author.name`). See the operator table below for supported operators.
+</ParamField>
+
+### Supported operators
+
+<AccordionGroup>
+  <Accordion title="Comparison operators">
+    | Operator | Description | Example |
+    | --- | --- | --- |
+    | `eq` | Equal (default when omitted) | `views:eq=100` or `views=100` |
+    | `ne` | Not equal | `status:ne=draft` |
+    | `lt` | Less than | `views:lt=500` |
+    | `lte` | Less than or equal | `views:lte=500` |
+    | `gt` | Greater than | `views:gt=100` |
+    | `gte` | Greater than or equal | `views:gte=100` |
+    | `in` | Included in comma-separated list | `id:in=1,2,3` |
+  </Accordion>
+  <Accordion title="String operators">
+    All string operators are case-insensitive.
+
+    | Operator | Description | Example |
+    | --- | --- | --- |
+    | `contains` | Field contains the value | `title:contains=hello` |
+    | `startsWith` | Field starts with the value | `title:startsWith=Hello` |
+    | `endsWith` | Field ends with the value | `title:endsWith=world` |
+  </Accordion>
+</AccordionGroup>
+
+### Examples
+
+```http
+GET /posts?views:gt=100
+GET /posts?views:gte=100
+GET /posts?views:lt=500
+GET /posts?views:lte=500
+GET /posts?title:eq=Hello
+GET /posts?status:ne=draft
+GET /posts?id:in=1,2,3
+GET /posts?title:contains=hello
+GET /posts?title:startsWith=Hello
+GET /posts?title:endsWith=world
+GET /posts?author.name:eq=typicode
+GET /posts?views=100
+```
+
+<Note>
+  Values are automatically coerced: numeric strings become numbers, `true`/`false` become booleans, and `null` becomes null.
+</Note>
+
+## Complex queries with `_where`
+
+For OR conditions or more expressive queries, use the `_where` parameter with a JSON object.
+
+<ParamField query="_where" type="string">
+  A URL-encoded JSON object describing filter conditions. When valid JSON is provided, it overrides all normal field-operator query parameters. Supports an `or` key for OR logic.
+</ParamField>
+
+### AND conditions
+
+Provide multiple keys at the top level. All conditions must match.
+
+```http
+GET /posts?_where={"views":{"gt":100},"author":{"name":{"eq":"typicode"}}}
+```
+
+### OR conditions
+
+Use the `or` key with an array of condition objects. At least one condition must match.
+
+```http
+GET /posts?_where={"or":[{"views":{"gt":100}},{"author":{"name":{"lt":"m"}}}]}
+```
+
+<Warning>
+  If `_where` contains invalid JSON, the server silently falls back to parsing normal field-operator query parameters. No error is returned.
+</Warning>

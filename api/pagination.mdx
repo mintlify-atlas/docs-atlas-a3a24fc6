@@ -1,0 +1,74 @@
+---
+title: "Pagination"
+description: "Paginate large result sets with _page and _per_page"
+---
+
+Use `_page` and `_per_page` to paginate through large collections. When `_page` is present, the response is wrapped in an envelope object with navigation metadata.
+
+## Query parameters
+
+<ParamField query="_page" type="number">
+  The page number to return. Pages are 1-indexed. If the value is out of range, it is clamped to the nearest valid page. If omitted, all results are returned as a plain array with no pagination envelope.
+</ParamField>
+
+<ParamField query="_per_page" type="number" default="10">
+  The number of items per page. Defaults to `10` if not specified. Invalid or non-positive values are normalized to `1`.
+</ParamField>
+
+## Response envelope
+
+When `_page` is specified, the response is a JSON object instead of a plain array:
+
+```json
+{
+  "first": 1,
+  "prev": null,
+  "next": 2,
+  "last": 4,
+  "pages": 4,
+  "items": 100,
+  "data": [
+    { "id": "1", "title": "...", "views": 100 }
+  ]
+}
+```
+
+<ResponseField name="first" type="number" required>
+  The first page number. Always `1`.
+</ResponseField>
+
+<ResponseField name="prev" type="number | null" required>
+  The previous page number. `null` when on the first page.
+</ResponseField>
+
+<ResponseField name="next" type="number | null" required>
+  The next page number. `null` when on the last page.
+</ResponseField>
+
+<ResponseField name="last" type="number" required>
+  The last page number. Equal to `pages`.
+</ResponseField>
+
+<ResponseField name="pages" type="number" required>
+  The total number of pages, calculated as `ceil(items / per_page)`. Always at least `1`.
+</ResponseField>
+
+<ResponseField name="items" type="number" required>
+  The total number of items across all pages, after any filters are applied.
+</ResponseField>
+
+<ResponseField name="data" type="array" required>
+  The array of items for the current page.
+</ResponseField>
+
+## Examples
+
+```http
+GET /posts?_page=1&_per_page=25
+GET /posts?_page=2
+GET /posts?_page=3&_per_page=5
+```
+
+<Note>
+  When `_page` is not specified, the response is a plain array — not the pagination envelope. This makes it easy to opt into pagination incrementally without breaking clients that expect a plain array.
+</Note>

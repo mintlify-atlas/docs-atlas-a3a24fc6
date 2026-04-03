@@ -1,0 +1,75 @@
+---
+title: "Introduction"
+description: "What JSON Server is, why it exists, and when to use it"
+---
+
+JSON Server turns any JSON or JSON5 file into a fully working REST API — no backend code required. Define your data structure in a single file, run one command, and get a complete CRUD API with filtering, sorting, pagination, and relationship support instantly.
+
+## What it is
+
+JSON Server is a CLI tool that reads a `db.json` (or `db.json5`) file and exposes it as a REST API. Every top-level key in the file becomes an endpoint. Array values become collection resources with full CRUD support; object values become singular resources.
+
+```json db.json
+{
+  "posts": [
+    { "id": "1", "title": "a title", "views": 100 }
+  ],
+  "profile": {
+    "name": "typicode"
+  }
+}
+```
+
+Running `npx json-server db.json` immediately gives you:
+
+- `GET /posts`, `POST /posts`, `GET /posts/:id`, `PUT /posts/:id`, `PATCH /posts/:id`, `DELETE /posts/:id`
+- `GET /profile`, `PUT /profile`, `PATCH /profile`
+
+## Why use it
+
+Frontend development often stalls waiting for a real backend. JSON Server removes that dependency:
+
+- **Frontend prototyping** — Build and test UI flows against a real HTTP API before your backend is ready
+- **Testing** — Write integration tests against predictable, resettable local data
+- **Demos and mockups** — Spin up a working API in seconds without provisioning any infrastructure
+- **Learning REST** — Explore how REST APIs behave without writing server code
+
+## Key features
+
+- **Full CRUD** — Every resource supports GET, POST, PUT, PATCH, and DELETE out of the box
+- **Filtering and sorting** — Query by any field with operators like `gt`, `lt`, `contains`, `startsWith`, and more
+- **Pagination** — Built-in `_page` and `_per_page` support with metadata in the response
+- **Relationships** — Use `_embed` to include related resources in a single request
+- **Live reload** — The server watches your JSON file and reloads automatically on changes
+- **CORS** — Cross-origin requests are enabled by default; no configuration needed
+- **Static file serving** — Serves the `./public` directory automatically; add more with `--static`
+- **JSON5 support** — Use `db.json5` for comments, trailing commas, and unquoted keys
+
+## Requirements
+
+JSON Server requires **Node.js >=22.12.0**. Check your version with:
+
+```bash
+node --version
+```
+
+<Note>
+  JSON Server v1 is currently in beta. If you're upgrading from v0, see the [migration guide](/migration/v0-to-v1) for breaking changes.
+</Note>
+
+## Where to go next
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Get a fake REST API running in under 30 seconds
+  </Card>
+  <Card title="CLI Reference" icon="terminal" href="/cli-reference">
+    All command-line options and flags
+  </Card>
+  <Card title="API Reference" icon="code" href="/api/overview">
+    Complete endpoint and query parameter documentation
+  </Card>
+  <Card title="Querying" icon="magnifying-glass" href="/guides/querying">
+    Filter, sort, paginate, and embed related resources
+  </Card>
+</CardGroup>
